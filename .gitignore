@@ -2,12 +2,14 @@
 Thumbs.db
 .claude/settings.local.json
 
-# Fotos de prueba de calibración/impresión, no son parte del sitio
+# Fotos y escaneos de prueba de calibración/impresión, no son parte del sitio
 /*.jpg
 /*.jpeg
 /*.JPG
 /*.JPEG
 /*.png
+/*.pdf
+/*.PDF
 
 .vercel
 .env*

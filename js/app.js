@@ -219,54 +219,124 @@ function mostrarAviso(msg, tipo){
   el.className = 'aviso' + (tipo ? ' ' + tipo : '');
 }
 
-/* Minimal CSV parser: comma-separated, double-quoted fields with "" escapes. */
-function parseLineaCSV(linea){
-  var out = [];
-  var cur = '';
-  var enComillas = false;
-  for(var i = 0; i < linea.length; i++){
-    var c = linea.charAt(i);
-    if(enComillas){
-      if(c === '"'){
-        if(linea.charAt(i + 1) === '"'){ cur += '"'; i++; }
-        else enComillas = false;
-      }else cur += c;
-    }else{
-      if(c === '"') enComillas = true;
-      else if(c === ','){ out.push(cur); cur = ''; }
-      else cur += c;
-    }
-  }
-  out.push(cur);
-  return out;
+function descargarPlantillaExcel(){
+  var fila = {};
+  CAMPOS_VARIABLES.forEach(function(k){ fila[CAMPOS_ETIQUETAS[k]] = ''; });
+  fila[CAMPOS_ETIQUETAS.numero]  = 'EJEMPLO';
+  fila[CAMPOS_ETIQUETAS.fgiro]   = '17/11/2026';
+  fila[CAMPOS_ETIQUETAS.fvenc]   = '18/11/2026';
+  fila[CAMPOS_ETIQUETAS.importe] = '1000';
+  fila[CAMPOS_ETIQUETAS.orden1]  = 'Nombre de quien recibe el pago (beneficiario)';
+  fila[CAMPOS_ETIQUETAS.gdo_nom] = 'Nombre de quien debe pagar (girado)';
+
+  var encabezados = CAMPOS_VARIABLES.map(function(k){ return CAMPOS_ETIQUETAS[k]; });
+  var ws = XLSX.utils.json_to_sheet([fila], {header: encabezados});
+  ws['!cols'] = encabezados.map(function(){ return {wch: 28}; });
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Letras');
+  XLSX.writeFile(wb, 'plantilla_letras.xlsx');
 }
 
-function parseCSV(texto){
-  var lineas = texto.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n')
-    .filter(function(l){ return l.trim() !== ''; });
-  if(!lineas.length) return [];
-  var encabezados = parseLineaCSV(lineas[0]).map(function(h){ return h.trim(); });
-  var filas = [];
-  for(var i = 1; i < lineas.length; i++){
-    var valores = parseLineaCSV(lineas[i]);
-    var fila = {};
-    encabezados.forEach(function(h, idx){ fila[h] = valores[idx] !== undefined ? valores[idx] : ''; });
-    filas.push(fila);
+/* "17/11/2026" o un objeto Date de Excel -> "2026-11-17" (lo que acepta
+   <input type="date">). Usa getUTC*: los Date que entrega SheetJS con
+   cellDates representan medianoche UTC, y los getters locales corren el
+   dia en zonas con offset negativo (Peru, UTC-5). */
+function fechaCeldaAISO(v){
+  if(v instanceof Date && !isNaN(v)){
+    return v.getUTCFullYear() + '-' + String(v.getUTCMonth() + 1).padStart(2, '0') + '-' + String(v.getUTCDate()).padStart(2, '0');
   }
+  var s = String(v == null ? '' : v).trim();
+  var dmy = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
+  if(dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
+  var iso = /^(\d{4}-\d{2}-\d{2})/.exec(s);
+  if(iso) return iso[1];
+  return '';
+}
+
+function valorCeldaExcel(v, id){
+  if(v === undefined || v === null) return '';
+  if(id === 'fgiro' || id === 'fvenc') return fechaCeldaAISO(v);
+  if(id === 'numero'){
+    var t = String(v).trim();
+    if(/^\d+$/.test(t) && t.length < 3) t = t.padStart(3, '0');
+    return t;
+  }
+  return String(v).trim();
+}
+
+/* objetos: filas del Excel ya como {etiqueta: valor}, via XLSX.utils.sheet_to_json.
+   Traduce etiquetas en espanol de vuelta a los ids internos y salta la fila
+   de ejemplo de la plantilla y las filas sin numero. */
+function procesarFilasExcel(objetos){
+  var invertido = {};
+  Object.keys(CAMPOS_ETIQUETAS).forEach(function(k){ invertido[CAMPOS_ETIQUETAS[k]] = k; });
+
+  var filas = [];
+  objetos.forEach(function(obj){
+    var numeroCelda = obj[CAMPOS_ETIQUETAS.numero];
+    var numeroTxt = String(numeroCelda == null ? '' : numeroCelda).trim();
+    if(!numeroTxt || numeroTxt.toUpperCase() === 'EJEMPLO') return;
+
+    var fila = {};
+    Object.keys(obj).forEach(function(etiqueta){
+      var id = invertido[etiqueta];
+      if(id) fila[id] = valorCeldaExcel(obj[etiqueta], id);
+    });
+    filas.push(fila);
+  });
   return filas;
 }
 
-function descargarPlantillaCSV(){
-  var encabezados = CAMPOS_VARIABLES.join(',');
-  var blob = new Blob([encabezados + '\n'], {type: 'text/csv;charset=utf-8;'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'plantilla_letras.csv';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+/* "001" + 59 -> "060" (conserva el ancho y los ceros a la izquierda).
+   Sin digitos al final, no hay nada que incrementar: se repite igual. */
+function numeroSerie(base, i){
+  var m = /^(.*?)(\d+)$/.exec(String(base || ''));
+  if(!m) return base;
+  var ancho = m[2].length;
+  var s = String(parseInt(m[2], 10) + i);
+  while(s.length < ancho) s = '0' + s;
+  return m[1] + s;
+}
+
+/* Suma meses/dias a una fecha ISO (yyyy-mm-dd) usando aritmetica UTC de
+   Date, que ya normaliza el desborde de mes/dia solo. */
+function isoSumar(iso, meses, dias){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if(!m) return iso;
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1 + (meses || 0), +m[3] + (dias || 0)));
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+
+function actualizarSerieUI(){
+  var dias = document.getElementById('serieDias');
+  if(dias) dias.style.display = (val('serieVenc') === 'dias') ? '' : 'none';
+}
+
+function generarSerie(){
+  var base = {};
+  CAMPOS_VARIABLES.forEach(function(k){ base[k] = val(k); });
+
+  var inicio = val('serieInicio') || base.numero || '001';
+  var cantidad = parseInt(val('serieCantidad'), 10);
+  if(isNaN(cantidad) || cantidad < 1) cantidad = 1;
+  if(cantidad > 500) cantidad = 500;
+  var modo = val('serieVenc');
+  var dias = parseInt(val('serieDiasValor'), 10) || 0;
+
+  var filas = [];
+  for(var i = 0; i < cantidad; i++){
+    var fila = {};
+    CAMPOS_VARIABLES.forEach(function(k){ fila[k] = base[k]; });
+    fila.numero = numeroSerie(inicio, i);
+    if(modo === 'mensual') fila.fvenc = isoSumar(base.fvenc, i, 0);
+    else if(modo === 'dias' && dias) fila.fvenc = isoSumar(base.fvenc, 0, i * dias);
+    filas.push(fila);
+  }
+
+  loteFilas = filas;
+  var info = document.getElementById('loteInfo');
+  if(info) info.textContent = filas.length + ' letras generadas en serie (' + filas[0].numero + ' a ' + filas[filas.length - 1].numero + ').';
+  cargarFilaLote(0);
 }
 
 function actualizarLoteUI(){
@@ -307,7 +377,7 @@ function salirLote(){
   actualizarLoteUI();
   var info = document.getElementById('loteInfo');
   if(info) info.textContent = '';
-  var fileInput = document.getElementById('csvFile');
+  var fileInput = document.getElementById('excelFile');
   if(fileInput) fileInput.value = '';
 }
 
@@ -349,23 +419,36 @@ document.addEventListener('DOMContentLoaded', function(){
   var imp = document.getElementById('importe');
   if(imp) imp.addEventListener('blur', normalizarImporte);
 
-  var csvInput = document.getElementById('csvFile');
-  if(csvInput) csvInput.addEventListener('change', function(e){
+  var excelInput = document.getElementById('excelFile');
+  if(excelInput) excelInput.addEventListener('change', function(e){
     var file = e.target.files && e.target.files[0];
     if(!file) return;
+    var info = document.getElementById('loteInfo');
     var reader = new FileReader();
     reader.onload = function(ev){
-      loteFilas = parseCSV(String(ev.target.result));
-      var info = document.getElementById('loteInfo');
+      var libro, hoja0, objetos;
+      try{
+        libro = XLSX.read(new Uint8Array(ev.target.result), {type: 'array'});
+        hoja0 = libro.Sheets[libro.SheetNames[0]];
+        objetos = XLSX.utils.sheet_to_json(hoja0, {defval: '', raw: false, dateNF: 'dd/mm/yyyy'});
+      }catch(err){
+        if(info) info.textContent = 'No se pudo leer el Excel: ' + err.message;
+        return;
+      }
+      loteFilas = procesarFilasExcel(objetos);
       if(!loteFilas.length){
-        if(info) info.textContent = 'El CSV no tiene filas de datos.';
+        if(info) info.textContent = 'El Excel no tiene filas de datos (¿falta la columna "' + CAMPOS_ETIQUETAS.numero + '" o solo quedó la fila de ejemplo?).';
         return;
       }
       if(info) info.textContent = loteFilas.length + ' letras cargadas de "' + file.name + '".';
       cargarFilaLote(0);
     };
-    reader.readAsText(file, 'UTF-8');
+    reader.readAsArrayBuffer(file);
   });
+
+  var serieVencSel = document.getElementById('serieVenc');
+  if(serieVencSel) serieVencSel.addEventListener('change', actualizarSerieUI);
+  actualizarSerieUI();
 
   cargar();
   if(!val('fgiro')) setVal('fgiro', hoyISO());

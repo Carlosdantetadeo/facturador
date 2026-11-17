@@ -16,8 +16,9 @@ El origen (0,0) es la **esquina superior izquierda del marco impreso**, no del p
 | Marco impreso | 202,2 × 90,1 mm |
 | Margen estimado papel→marco | 3,9 mm (largo) / 4,95 mm (ancho) |
 
-El margen es **estimado**: el escaneo da dónde está la tinta, no dónde está el borde del
-papel. Se corrige con `--ox` y `--oy`.
+El margen salía **estimado** del escaneo. Confirmado sobre papel real el 2026-11-17
+(PRUEBA5): Offset largo 61 / Offset ancho 5.5, guardado como el nuevo `CAL_DEF` en
+`js/campos.js`. Se corrige con `--ox` y `--oy`.
 
 ## Líneas horizontales detectadas (y, en mm)
 

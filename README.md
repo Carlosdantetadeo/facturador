@@ -56,6 +56,25 @@ los últimos ~14 mm del borde de salida, y ese extremo es el único que no lleva
 Anotar los dos números finales en un papel pegado a la impresora: si alguien borra los
 datos de navegación de Chrome, se pierden y hay que volver a escribirlos.
 
+## Imprimir en lote
+
+Dos formas, en la sección "Imprimir en lote" del formulario:
+
+**A. Generar serie** — para varias letras con los mismos datos (mismo girado, girador,
+importe, beneficiario) y solo el número y el vencimiento correlativos. Completa el
+formulario una vez con el dato común, elegí número inicial, cantidad (p. ej. 001 a 060)
+y si el vencimiento avanza 1 mes o una cantidad fija de días por letra, y tocá
+**Generar serie**.
+
+**B. Cargar un Excel** — para letras con datos distintos entre sí. Botón
+**Descargar plantilla Excel**: trae las columnas en español (no los nombres internos
+de `campos.js`) y una fila de EJEMPLO que se ignora sola al importar. Completa una fila
+por letra y cargá el archivo con **Cargar Excel**. Las fechas van como texto
+`DD/MM/AAAA`; el importe, solo el número.
+
+En ambos casos queda un navegador **Anterior / Siguiente** para repasar cada letra antes
+de imprimir, y al imprimir una pasa sola a la siguiente del lote.
+
 ## Estructura
 
 ```
@@ -64,9 +83,11 @@ letra-de-cambio/
 ├── css/
 │   └── estilos.css         geometría de la hoja y calibración (--ox, --oy)
 ├── js/
-│   ├── campos.js           mapa de coordenadas de cada casilla
+│   ├── campos.js           mapa de coordenadas de cada casilla + etiquetas del Excel
 │   ├── importe-letras.js   conversión de importe a letras
-│   └── app.js              render, calibración, persistencia
+│   ├── app.js              render, calibración, persistencia, lote y serie
+│   └── vendor/
+│       └── xlsx.full.min.js   SheetJS, para leer/escribir el Excel del lote sin servidor
 └── docs/
     ├── medidas.md          todas las medidas del formato y cómo se obtuvieron
     ├── calibrador.html     grilla de 5 mm, por si hace falta remedir
@@ -90,8 +111,3 @@ referencia están en `docs/medidas.md`.
 - **La tinta de inyección sobre papel delgado tarda en secar.** Calidad Estándar y dejar
   secar unos segundos antes de apilar.
 
-## Siguiente paso posible
-
-Si el volumen crece, el mismo mapa de coordenadas sirve para generar letras en lote
-desde un Excel o una base de datos, sin tipear una por una. La parte difícil —medir el
-formato— ya está hecha y vive en `js/campos.js`.

@@ -59,10 +59,38 @@
     </div>
 
     <div class="lote">
-      <h2>Imprimir en lote (CSV)</h2>
-      <button type="button" class="sec mini" onclick="descargarPlantillaCSV()">Descargar plantilla CSV</button>
-      <label for="csvFile">Cargar CSV</label>
-      <input type="file" id="csvFile" accept=".csv">
+      <h2>Imprimir en lote</h2>
+
+      <div class="serie">
+        <p class="lote-sub">A. Generar una serie (mismos datos, número y vencimiento correlativos)</p>
+        <div class="row">
+          <div><label for="serieInicio">N&uacute;mero inicial</label><input id="serieInicio" placeholder="001"></div>
+          <div><label for="serieCantidad">Cantidad</label><input id="serieCantidad" type="number" min="1" max="500" value="60"></div>
+        </div>
+        <label for="serieVenc">Vencimiento de cada letra</label>
+        <select id="serieVenc">
+          <option value="ninguno">Igual en todas (el que est&aacute; cargado ahora)</option>
+          <option value="mensual" selected>Avanza 1 mes por letra</option>
+          <option value="dias">Avanza una cantidad de d&iacute;as fija por letra</option>
+        </select>
+        <div id="serieDias" style="display:none">
+          <label for="serieDiasValor">D&iacute;as entre una letra y la siguiente</label>
+          <input id="serieDiasValor" type="number" min="1" value="30">
+        </div>
+        <button type="button" class="sec mini" onclick="generarSerie()">Generar serie</button>
+        <p class="pista">
+          Completa primero el resto del formulario (girado, girador, importe, beneficiario) con el dato
+          com&uacute;n a toda la serie. Generar serie solo var&iacute;a el N&uacute;mero y, si lo eleg&iacute;s, el Vencimiento.
+        </p>
+      </div>
+
+      <div class="serie">
+        <p class="lote-sub">B. Cargar un Excel (cada letra con sus propios datos)</p>
+        <button type="button" class="sec mini" onclick="descargarPlantillaExcel()">Descargar plantilla Excel</button>
+        <label for="excelFile">Cargar Excel (.xlsx)</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls">
+      </div>
+
       <p class="loteInfo" id="loteInfo"></p>
       <div class="loteNav" id="loteNav" style="display:none">
         <button type="button" class="sec mini" onclick="loteAnterior()">&larr; Anterior</button>
@@ -161,6 +189,7 @@
 
 </div>
 
+<script src="js/vendor/xlsx.full.min.js"></script>
 <script src="js/campos.js"></script>
 <script src="js/importe-letras.js"></script>
 <script src="js/app.js"></script>

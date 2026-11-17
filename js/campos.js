@@ -17,8 +17,10 @@
    escriben a mano: los produce derivados() en app.js.
    ============================================================ */
 
-/* Default paper-to-frame offset, from the 300 dpi scan (estimated). */
-var CAL_DEF = { ox: 0, oy: 4.95 };
+/* Default paper-to-frame offset. Confirmed on real paper (PRUEBA5,
+   2026-11-17): Offset largo 61 / Offset ancho 5.5 landed correctly,
+   so that's the starting point now instead of the old scan estimate. */
+var CAL_DEF = { ox: 61, oy: 5.5 };
 
 /* TEMPORARY A4 WORKAROUND (2026-11-10): the printer is still printing
    100x210mm jobs onto a paper size of A4 (210x297mm) because no true
@@ -67,12 +69,17 @@ var CAMPOS = [
          42.3 Girado / 47.3 continuacion / 52.2 Domicilio /
          57.1 DOI-TEL / 62.5 Aval / 68.5 Domicilio aval /
          73.3 DOI-TEL aval / 78.2 Firma (manual) /
-         82.5 Nombre del Representante --- */
-  {id:'gdo_nom',  x:50.0,  y:39.0, w:58.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_nom2', x:35.0,  y:44.0, w:73.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_dom',  x:50.0,  y:48.9, w:58.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_doi',  x:46.0,  y:53.8, w:46.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_tel',  x:103.5, y:53.8, w:7.3,   h:2.4, cls:'sm compacto'},
+         82.5 Nombre del Representante.
+         y +1.5mm el 2026-11-17 (confirmado en PRUEBA5): el texto
+         quedaba pegado contra la linea de ARRIBA de cada fila (p.ej.
+         el borde 41.7/46.7/56.2) en vez de apoyarse en su propia
+         linea punteada (42.3/47.3/57.1), porque el bottom de la caja
+         quedaba corto por los mismos ~0.9mm en cada campo. --- */
+  {id:'gdo_nom',  x:50.0,  y:40.5, w:58.0,  h:2.4, cls:'compacto'},
+  {id:'gdo_nom2', x:35.0,  y:45.5, w:73.0,  h:2.4, cls:'compacto'},
+  {id:'gdo_dom',  x:50.0,  y:50.4, w:58.0,  h:2.4, cls:'compacto'},
+  {id:'gdo_doi',  x:46.0,  y:55.3, w:46.0,  h:2.4, cls:'compacto'},
+  {id:'gdo_tel',  x:103.5, y:55.3, w:7.3,   h:2.4, cls:'sm compacto'},
 
   {id:'av_nom',   x:57.0,  y:59.3, w:51.0,  h:3.2},
   {id:'av_dom',   x:50.0,  y:65.2, w:58.0,  h:3.2},
@@ -94,10 +101,13 @@ var CAMPOS = [
          y bajado +1.5mm el 2026-11-10 (55.5->57.0): el texto quedaba
          encima de la celda "Numero de cuenta" del banco. Esa primera
          correccion no fue suficiente en la impresion real, bajado
-         +2mm mas (57.0->59.0) el mismo dia. --- */
-  {id:'gdr_nom',  x:143.0, y:59.0, w:49.0,  h:3.2, cls:'sm'},
-  {id:'gdr_nom2', x:143.0, y:63.0, w:49.0,  h:3.2, cls:'sm'},
-  {id:'gdr_doi',  x:122.0, y:67.0, w:70.0,  h:3.2, cls:'sm'}
+         +2mm mas (57.0->59.0) el mismo dia. Todavia tocaba la celda
+         del banco en PRUEBA5 (2026-11-17): bajado +1.5mm mas
+         (59.0->60.5). Si sigue tocando, el problema puede no ser
+         este bloque sino el offset global (--oy / Offset ancho). --- */
+  {id:'gdr_nom',  x:143.0, y:60.5, w:49.0,  h:3.2, cls:'sm'},
+  {id:'gdr_nom2', x:143.0, y:64.5, w:49.0,  h:3.2, cls:'sm'},
+  {id:'gdr_doi',  x:122.0, y:68.5, w:70.0,  h:3.2, cls:'sm'}
 ];
 
 /* Campos que se conservan entre letras (datos propios + calibracion) */
@@ -109,3 +119,27 @@ var CAMPOS_VARIABLES = [
   'gdo_nom','gdo_nom2','gdo_dom','gdo_doi','gdo_tel',
   'av_nom','av_dom','av_doi','av_tel','av_rep'
 ];
+
+/* Encabezados en espanol para la plantilla Excel del lote (reemplaza los
+   ids crudos de campos.js, que no se entendian sin mirar el codigo). El
+   orden es el de CAMPOS_VARIABLES; se usa igual para escribir y para leer
+   de vuelta (busqueda inversa etiqueta -> id). */
+var CAMPOS_ETIQUETAS = {
+  numero:   'Numero',
+  ref:      'Referencia del girador',
+  fgiro:    'Fecha de giro (texto DD/MM/AAAA)',
+  fvenc:    'Vencimiento (texto DD/MM/AAAA)',
+  importe:  'Importe (solo numero, sin S/ ni US$)',
+  orden1:   'Beneficiario linea 1 (a la orden de)',
+  orden2:   'Beneficiario linea 2 (continuacion, si no entra en una linea)',
+  gdo_nom:  'Girado - Nombre o razon social',
+  gdo_nom2: 'Girado - Continuacion del nombre',
+  gdo_dom:  'Girado - Domicilio',
+  gdo_doi:  'Girado - D.O.I.',
+  gdo_tel:  'Girado - Telefono',
+  av_nom:   'Aval - Nombre',
+  av_dom:   'Aval - Domicilio',
+  av_doi:   'Aval - D.O.I.',
+  av_tel:   'Aval - Telefono',
+  av_rep:   'Aval - Nombre del representante'
+};

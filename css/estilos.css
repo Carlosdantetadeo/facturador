@@ -8,8 +8,8 @@
 
 :root{
   /* Defaults; app.js overwrites these from CAL_DEF / the offset inputs. */
-  --ox: 3.9mm;   /* along the 210 mm axis */
-  --oy: 4.95mm;  /* along the 100 mm axis */
+  --ox: 1mm;    /* along the 210 mm axis */
+  --oy: 5.5mm;  /* along the 100 mm axis */
 
   --tinta:#000;
   --fuente:"Arial","Helvetica",sans-serif;
@@ -121,6 +121,11 @@ html,body{margin:0;padding:0;}
   .lote h2{margin-top:0;border-bottom:none;padding-bottom:0;}
   .lote label{display:inline;margin:0 0 0 8px;}
   .lote input[type=file]{width:auto;display:block;margin-top:6px;}
+  .serie{background:#fff;border-radius:4px;padding:8px 10px;margin-bottom:10px;}
+  .serie:last-of-type{margin-bottom:0;}
+  .lote-sub{font-size:11px;font-weight:600;color:#37474f;margin:0 0 6px;}
+  .serie label{display:block;margin:7px 0 2px;}
+  .serie select{width:100%;box-sizing:border-box;padding:5px 7px;font-size:13px;border:1px solid #b0bec5;border-radius:4px;font-family:inherit;margin-bottom:6px;}
   .loteInfo{font-size:11px;color:#455a64;margin:8px 0 0;}
   .loteNav{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
   .loteNav span{font-size:12px;color:#263238;font-weight:600;}
