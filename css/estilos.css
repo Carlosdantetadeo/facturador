@@ -1,5 +1,5 @@
 /* ============================================================
-   Letra de Cambio - formato 100 x 210 mm
+   Letra de Cambio - formato 115 x 210 mm
    Impresion sobre formato preimpreso (Epson L5590, bandeja posterior)
 
    CALIBRACION: los dos unicos valores que se tocan son --ox y --oy.
@@ -8,44 +8,45 @@
 
 :root{
   /* Defaults; app.js overwrites these from CAL_DEF / the offset inputs. */
-  --ox: 1mm;    /* along the 210 mm axis */
-  --oy: 5.5mm;  /* along the 100 mm axis */
+  --ox: -3mm;   /* along the 210 mm axis */
+  --oy: 0.5mm;  /* along the 115 mm axis */
 
   --tinta:#000;
   --fuente:"Arial","Helvetica",sans-serif;
 
-  /* medidas reales del marco preimpreso, tomadas del escaneo a 300 dpi */
-  --marco-largo: 202.2mm;
-  --marco-ancho: 90.1mm;
+  /* El formato 115 x 210 no tiene marco impreso: la referencia de
+     los campos es el propio papel (ver js/campos.js). */
+  --marco-largo: 210mm;
+  --marco-ancho: 115mm;
 }
 
 /* 320mm tall instead of 210mm while the A4 workaround (BASE_OX) is
-   active — see the @media print block below. Put back to 100mm 210mm
+   active — see the @media print block below. Put back to 115mm 210mm
    once BASE_OX is removed. */
-@page{ size:100mm 320mm; margin:0; }
+@page{ size:115mm 320mm; margin:0; }
 html,body{margin:0;padding:0;}
 
 /* ------------------------------------------------------------
-   La hoja fisica: 100 mm de ancho x 210 mm de alto.
-   El recibo entra a la impresora por el lado corto (100 mm),
+   La hoja fisica: 115 mm de ancho x 210 mm de alto.
+   El recibo entra a la impresora por el lado corto (115 mm),
    con el extremo de "Clausulas Especiales" al final.
    ------------------------------------------------------------ */
 .hoja{
   position:relative;
-  width:100mm; height:320mm; /* 320 instead of 210 while BASE_OX workaround is active, see js/campos.js */
+  width:115mm; height:320mm; /* 320 instead of 210 while BASE_OX workaround is active, see js/campos.js */
   overflow:hidden;
   background:#fff;
 }
 
 /* ------------------------------------------------------------
    El lienzo se dibuja en orientacion natural de lectura
-   (210 mm de ancho x 100 mm de alto) y luego se gira -90 grados
+   (210 mm de ancho x 115 mm de alto) y luego se gira -90 grados
    para caer sobre la hoja. Asi las coordenadas de los campos
    se escriben como se leen en el formato.
    ------------------------------------------------------------ */
 .lienzo{
   position:absolute;
-  width:210mm; height:100mm;
+  width:210mm; height:115mm;
   top:0; left:0;
   transform-origin:0 0;
   transform:translate(0,210mm) rotate(-90deg);
@@ -140,12 +141,12 @@ html,body{margin:0;padding:0;}
 @media print{
   /* Height bumped from 210mm to 320mm as part of the TEMPORARY A4
      workaround (see BASE_OX in js/campos.js): with the printer stuck
-     on A4 (297mm long) instead of a real 100x210mm paper size, the
+     on A4 (297mm long) instead of a real 115x210mm paper size, the
      content has to be pushed tens of mm down the page to land in the
      right place, and 210mm isn't tall enough to hold it without
      clipping. Put this back to 210mm once BASE_OX is removed. */
   html,body{
-    width:100mm; height:320mm;
+    width:115mm; height:320mm;
     margin:0; padding:0;
     background:#fff;
     overflow:hidden;
@@ -156,7 +157,7 @@ html,body{margin:0;padding:0;}
   .app,.vista{
     display:block;
     max-width:none;
-    width:100mm; height:320mm;
+    width:115mm; height:320mm;
     margin:0; padding:0;
     overflow:hidden;
     background:#fff;

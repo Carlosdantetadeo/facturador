@@ -45,18 +45,11 @@ function derivados(){
   var n = parseImporte(imp);
   var letras = isNaN(n) ? '' : importeEnLetras(n, mon);
 
-  var l1 = letras, l2 = '';
-  if(letras.length > 62){
-    var corte = letras.lastIndexOf(' ', 62);
-    if(corte < 0) corte = 62;
-    l1 = letras.slice(0, corte);
-    l2 = letras.slice(corte + 1);
-  }
-
+  /* El formato 115 x 210 tiene una sola linea de 135 mm para el importe
+     en letras; ajustar() achica la fuente si no entra. */
   return {
-    _imp:     isNaN(n) ? '' : simboloMoneda(mon) + formatoImporte(n),
-    _letras1: l1,
-    _letras2: l2
+    _imp:    isNaN(n) ? '' : simboloMoneda(mon) + formatoImporte(n),
+    _letras: letras
   };
 }
 
@@ -64,7 +57,7 @@ function actualizarLetrasVivo(){
   var el = document.getElementById('letrasvivo');
   if(!el) return;
   var extra = derivados();
-  var t = (extra._letras1 + ' ' + extra._letras2).trim();
+  var t = extra._letras.trim();
   el.textContent = t || 'Escribe el importe para verlo en letras (es lo que prevalece en la ley).';
 }
 
@@ -117,6 +110,7 @@ function guardar(){
     if(chk && !chk.checked) return;
     var o = {};
     CAMPOS_FIJOS.forEach(function(k){ o[k] = val(k); });
+    o.formato = FORMATO;
     localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(o));
     var ok = document.getElementById('calok');
     if(ok) ok.textContent = 'guardado';
@@ -126,6 +120,10 @@ function guardar(){
 function cargar(){
   try{
     var o = JSON.parse(localStorage.getItem(CLAVE_ALMACEN) || '{}');
+    /* Calibracion guardada para otro formato de papel (p. ej. el de
+       100 x 210): no sirve para este, se arranca desde CAL_DEF. Los
+       datos del girador y la cuenta si se conservan. */
+    if(o.formato !== FORMATO){ delete o.ox; delete o.oy; }
     CAMPOS_FIJOS.forEach(function(k){
       var e = document.getElementById(k);
       if(e && o[k]) e.value = o[k];
@@ -270,6 +268,8 @@ function valorCeldaExcel(v, id){
 function procesarFilasExcel(objetos){
   var invertido = {};
   Object.keys(CAMPOS_ETIQUETAS).forEach(function(k){ invertido[CAMPOS_ETIQUETAS[k]] = k; });
+  /* Encabezado de plantillas hechas para el formato de 100 x 210. */
+  invertido['Beneficiario linea 1 (a la orden de)'] = 'orden1';
 
   var filas = [];
   objetos.forEach(function(obj){
@@ -391,7 +391,7 @@ function imprimirLetra(){
       return;
     }
   }else{
-    mostrarAviso('Abre el diálogo de Chrome: papel Letra 100x210, escala 100 %, márgenes Ninguno, encabezados desactivados.', 'ok');
+    mostrarAviso('Abre el diálogo de Chrome: papel Letra 115x210, escala 100 %, márgenes Ninguno, encabezados desactivados.', 'ok');
   }
   window.print();
 }
@@ -450,6 +450,10 @@ document.addEventListener('DOMContentLoaded', function(){
   if(serieVencSel) serieVencSel.addEventListener('change', actualizarSerieUI);
   actualizarSerieUI();
 
+  /* CAL_DEF primero: cargar() solo pisa ox/oy si hay una calibracion
+     guardada para este mismo formato de papel. */
+  setVal('ox', String(CAL_DEF.ox));
+  setVal('oy', String(CAL_DEF.oy));
   cargar();
   if(!val('fgiro')) setVal('fgiro', hoyISO());
 

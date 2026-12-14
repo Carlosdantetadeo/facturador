@@ -1,7 +1,7 @@
-# Llenado de letras de cambio — formato 100 × 210 mm
+# Llenado de letras de cambio — formato 115 × 210 mm
 
 Plantilla para imprimir sobre letras de cambio preimpresas (formato autorizado,
-10 × 21 cm) con una Epson L5590 por la bandeja posterior.
+11,5 × 21 cm; hasta el 2026-12-14 era de 10 × 21 cm) con una Epson L5590 por la bandeja posterior.
 
 No usa Word. Cada dato se posiciona en milímetros absolutos sobre la hoja, de modo
 que cae siempre en el mismo sitio sin importar la fuente, la versión del navegador
@@ -22,14 +22,14 @@ El importe en letras se genera solo a partir del monto y la moneda.
 ## Configuración de impresión (una sola vez)
 
 En el driver: Panel de control → Dispositivos e impresoras → L5590 → Preferencias →
-Definido por el usuario → crear **"Letra 100x210"** con 100 × 210 mm.
+Definido por el usuario → crear **"Letra 115x210"** con 115 × 210 mm.
 
 En el diálogo de Chrome:
 
 | Opción | Valor |
 |---|---|
 | Destino | EPSON L5590 |
-| Tamaño de papel | Letra 100x210 |
+| Tamaño de papel | Letra 115x210 |
 | Escala | **100 %** — nunca "Ajustar al área de impresión" |
 | Márgenes | Ninguno |
 | Origen del papel | Alimentación posterior |
@@ -47,11 +47,14 @@ los últimos ~14 mm del borde de salida, y ese extremo es el único que no lleva
 ## Calibración (una sola vez)
 
 1. Marcar **Mostrar guías**. Aparecen recuadros rojos punteados donde irá cada dato.
-2. Imprimir sobre una **hoja blanca cortada a 10 × 21 cm**. No sobre una letra valorizada.
+2. Imprimir sobre una **hoja blanca cortada a 11,5 × 21 cm**. No sobre una letra valorizada.
 3. Superponer esa hoja a la letra amarilla a contraluz.
 4. Si está corrido, ajustar **Offset largo** y **Offset ancho** los milímetros que falten
    y repetir. Son los dos únicos valores que se tocan.
 5. Desmarcar las guías. La calibración queda guardada en el navegador.
+
+Al pasar del papel de 10 × 21 al de 11,5 × 21 la calibración guardada se descarta sola
+y arranca en **57 / 0,5**, un valor estimado que todavía hay que confirmar con este paso.
 
 Anotar los dos números finales en un papel pegado a la impresora: si alguien borra los
 datos de navegación de Chrome, se pierden y hay que volver a escribirlos.
@@ -97,14 +100,13 @@ letra-de-cambio/
 ## Para mover un campo
 
 Editar su línea en `js/campos.js`. `x` e `y` son milímetros desde la esquina superior
-izquierda del **marco impreso**; `w` y `h` el tamaño de la casilla. Las medidas de
+izquierda del **papel** (el formato 115 × 210 no tiene marco impreso alrededor); `w` y `h` el tamaño de la casilla. Las medidas de
 referencia están en `docs/medidas.md`.
 
 ## Limitaciones
 
-- **La casilla TEL. mide 7,3 mm.** Un celular de 9 dígitos no entra legible. El campo
-  reduce la fuente sola, pero conviene dejarlo vacío: no es requisito del art. 119 de la
-  Ley de Títulos Valores.
+- **"A la orden de" tiene una sola línea** (62 mm). Un nombre largo sale con letra más
+  chica; el campo la reduce solo.
 - **Firmas y aceptación van a mano**, siempre.
 - **La bandeja posterior de la L5590 toma una hoja a la vez.** Para varias letras el
   cuello de botella es la alimentación, no la plantilla.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Letra de Cambio &mdash; 100 x 210 mm</title>
+<title>Letra de Cambio &mdash; 115 x 210 mm</title>
 <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -14,13 +14,13 @@
   <div class="panel">
     <div class="acciones">
       <h1>Letra de Cambio</h1>
-      <p class="sub">Formato 100 &times; 210 mm &middot; Epson L5590 &middot; alimentaci&oacute;n posterior</p>
+      <p class="sub">Formato 115 &times; 210 mm &middot; Epson L5590 &middot; alimentaci&oacute;n posterior</p>
 
       <button type="button" class="pri" onclick="imprimirLetra()">Imprimir</button>
       <button type="button" class="sec" onclick="limpiarVariables()">Letra nueva</button>
 
       <p class="receta">
-        En Chrome: destino <strong>EPSON L5590</strong> &middot; papel <strong>Letra 100x210</strong>
+        En Chrome: destino <strong>EPSON L5590</strong> &middot; papel <strong>Letra 115x210</strong>
         &middot; escala <strong>100 %</strong> (nunca ajustar)
         &middot; m&aacute;rgenes <strong>Ninguno</strong>
         &middot; encabezados y pies <strong>desactivados</strong>
@@ -39,12 +39,12 @@
       <div class="cal">
         <span class="cal-lbl">Offset largo</span>
         <button type="button" class="sec mini" onclick="nudge('ox',-0.5)" title="Bajar el contenido en la hoja">&minus;</button>
-        <input type="number" step="0.1" id="ox" value="0">
+        <input type="number" step="0.1" id="ox" value="57">
         <button type="button" class="sec mini" onclick="nudge('ox',0.5)" title="Subir el contenido en la hoja">+</button>
 
         <span class="cal-lbl">Offset ancho</span>
         <button type="button" class="sec mini" onclick="nudge('oy',-0.5)" title="Mover el contenido hacia un lado">&minus;</button>
-        <input type="number" step="0.1" id="oy" value="4.95">
+        <input type="number" step="0.1" id="oy" value="0.5">
         <button type="button" class="sec mini" onclick="nudge('oy',0.5)" title="Mover el contenido hacia el otro lado">+</button>
 
         <span class="ok" id="calok"></span>
@@ -129,13 +129,12 @@
     <h2>Beneficiario (a la orden de)</h2>
     <label for="orden1">Nombre o raz&oacute;n social del tenedor <span class="req">*</span></label>
     <input id="orden1" placeholder="Nombre o raz&oacute;n social del tenedor" autocomplete="organization">
-    <label for="orden2">Continuaci&oacute;n (si no entra en una l&iacute;nea)</label>
-    <input id="orden2">
 
-    <h2>Girado (quien debe pagar)</h2>
+    <h2>Girado / Aceptante (quien debe pagar)</h2>
     <label for="gdo_nom">Nombre / raz&oacute;n social <span class="req">*</span></label><input id="gdo_nom">
     <label for="gdo_nom2">Continuaci&oacute;n</label><input id="gdo_nom2">
     <label for="gdo_dom">Domicilio</label><input id="gdo_dom">
+    <label for="gdo_loc">Localidad</label><input id="gdo_loc">
     <div class="row">
       <div><label for="gdo_doi">D.O.I.</label><input id="gdo_doi" autocomplete="off"></div>
       <div><label for="gdo_tel">Tel.</label><input id="gdo_tel" autocomplete="off"></div>
@@ -144,11 +143,11 @@
     <h2>Aval permanente (opcional)</h2>
     <label for="av_nom">Nombre</label><input id="av_nom">
     <label for="av_dom">Domicilio</label><input id="av_dom">
+    <label for="av_loc">Localidad</label><input id="av_loc">
     <div class="row">
       <div><label for="av_doi">D.O.I.</label><input id="av_doi" autocomplete="off"></div>
       <div><label for="av_tel">Tel.</label><input id="av_tel" autocomplete="off"></div>
     </div>
-    <label for="av_rep">Nombre del representante</label><input id="av_rep">
 
     <h2>Cuenta a debitar (opcional)</h2>
     <div class="row">
@@ -164,6 +163,8 @@
     <label for="gdr_nom">Nombre / raz&oacute;n social <span class="req">*</span></label><input id="gdr_nom">
     <label for="gdr_nom2">Continuaci&oacute;n</label><input id="gdr_nom2">
     <label for="gdr_doi">D.O.I. / RUC</label><input id="gdr_doi" autocomplete="off">
+    <label for="gdr_rep">Nombre del representante legal</label><input id="gdr_rep">
+    <label for="gdr_rdoi">D.O.I. del representante legal</label><input id="gdr_rdoi" autocomplete="off">
 
     <div class="chk">
       <input type="checkbox" id="recordar" checked>
@@ -171,15 +172,13 @@
     </div>
 
     <p class="nota">
-      La casilla TEL. del formato preimpreso mide 7 mm. Si el tel&eacute;fono no entra legible,
-      d&eacute;jalo en blanco: no es requisito del art. 119 de la Ley de T&iacute;tulos Valores.
       Las firmas y la aceptaci&oacute;n van siempre a mano.
     </p>
   </div>
 
   <!-- ===================== VISTA PREVIA ===================== -->
   <div class="vista">
-    <p>Vista previa a escala real (100 &times; 210 mm). Lo que ves aqu&iacute; es lo que se imprime.</p>
+    <p>Vista previa a escala real (115 &times; 210 mm). Lo que ves aqu&iacute; es lo que se imprime.</p>
     <div class="hoja" id="hoja">
       <div class="lienzo">
         <div class="marco" id="marco"></div>
