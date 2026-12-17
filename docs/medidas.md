@@ -85,6 +85,11 @@ Sale de la calibración confirmada del formato anterior (61 / 5,5 con el marco a
 3,9 / 4,95 mm del papel → la impresora corre +2,9 mm a lo largo y −0,55 mm a lo ancho).
 La calibración guardada del papel de 100 × 210 se descarta sola al abrir la página.
 
+**2026-12-17:** `oy` pasa a **−2,5** (`CAL_DEF = {ox: 57, oy: -2.5}`, `FORMATO = '115x210-v2'`
+para descartar el 0,5 guardado). En `letranuevamala.pdf` la cabecera y la tabla del banco
+cayeron ~3 mm hacia el borde "No escribir debajo". Esa hoja tenía dos impresiones encimadas,
+así que el ajuste es aproximado: falta confirmarlo en hoja limpia.
+
 ## Limitaciones conocidas
 
 1. **Zona muerta de impresión**: la Epson L5590 no imprime los últimos ~14 mm del borde

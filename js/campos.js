@@ -20,7 +20,9 @@
 /* Identifica el formato para el que se guardo la calibracion en el
    navegador. Si no coincide, app.js descarta el ox/oy guardado (era del
    papel de 100 x 210) y arranca desde CAL_DEF. */
-var FORMATO = '115x210';
+/* -v2 (2026-12-17): fuerza a descartar el oy 0.5 guardado y tomar el
+   nuevo CAL_DEF.oy. */
+var FORMATO = '115x210-v2';
 
 /* Punto de partida, NO confirmado en papel todavia. Sale de la
    calibracion confirmada del formato anterior (PRUEBA5: 61 / 5.5 con
@@ -28,7 +30,10 @@ var FORMATO = '115x210';
    la impresora de +2.9 mm a lo largo y -0.55 mm a lo ancho. Restado
    aqui porque ahora el origen es el papel, no el marco.
    Hay que confirmarlo con una prueba en hoja blanca de 11.5 x 21 cm. */
-var CAL_DEF = { ox: 57, oy: 0.5 };
+/* 2026-12-17: oy 0.5 -> -2.5. En letranuevamala.pdf (letra 005) la
+   cabecera y la tabla del banco cayeron ~3 mm hacia el lado
+   "No escribir debajo". ox sin cambio. Pendiente confirmar en hoja limpia. */
+var CAL_DEF = { ox: 57, oy: -2.5 };
 
 /* TEMPORARY A4 WORKAROUND (2026-11-10): the printer is still printing
    onto a paper size of A4 (210x297mm) because no true custom paper

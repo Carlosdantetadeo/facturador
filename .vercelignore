@@ -1,0 +1,11 @@
+# Solo se publica el sitio: index.html, css/, js/, docs/
+/*.jpg
+/*.jpeg
+/*.JPG
+/*.JPEG
+/*.png
+/*.pdf
+/*.PDF
+/*.bat
+.claude
+js/_probar.js
