@@ -80,7 +80,7 @@ sobre los puntos, igual que en el formato anterior confirmado en PRUEBA5.
 
 ## Calibración
 
-`CAL_DEF = {ox: 57, oy: 0.5}` es un **punto de partida sin confirmar en papel**.
+(Histórico) `CAL_DEF = {ox: 57, oy: 0.5}` fue el primer punto de partida, con el parche A4.
 Sale de la calibración confirmada del formato anterior (61 / 5,5 con el marco a
 3,9 / 4,95 mm del papel → la impresora corre +2,9 mm a lo largo y −0,55 mm a lo ancho).
 La calibración guardada del papel de 100 × 210 se descarta sola al abrir la página.
@@ -90,10 +90,23 @@ para descartar el 0,5 guardado). En `letranuevamala.pdf` la cabecera y la tabla 
 cayeron ~3 mm hacia el borde "No escribir debajo". Esa hoja tenía dos impresiones encimadas,
 así que el ajuste es aproximado: falta confirmarlo en hoja limpia.
 
+**2026-12-18 — causa real encontrada.** En `BRN94DDF8B97B57_000008.pdf` todo el contenido
+salió al **65,6 %** (= 210 / 320): la impresora ya tiene el papel de 115 × 210, y la página
+de 320 mm del parche A4 (`BASE_OX = −60`) se encogía para entrar y se centraba a lo ancho.
+Por eso las fechas caían en la línea "a la Orden de" y todo se veía diminuto; ningún
+offset lo podía arreglar. Se quitó el parche: `@page` 115 × 210, sin `BASE_OX`.
+Deshaciendo la escala sobre esa hoja, la impresora corre ~+0,6 mm a lo largo y entre
+−0,9 y +0,8 mm a lo ancho → `CAL_DEF = {ox: 0.5, oy: 0}`, `FORMATO = '115x210-v3'`.
+Los números de offset ya **no** son comparables con los de antes (57 / −2,5).
+Al imprimir: escala **100 %**, márgenes **Ninguno**.
+
+Legibilidad (mismo día): cabecera a 2,8 mm, importe 2,9 mm en negrita, girador 2,4 mm.
+`ajustar()` no baja de 1,6 mm; si un texto no entra ni así, la pantalla avisa qué campo abreviar.
+
 ## Limitaciones conocidas
 
 1. **Zona muerta de impresión**: la Epson L5590 no imprime los últimos ~14 mm del borde
    de salida. El recibo entra con "Cláusulas Especiales" al final; el primer dato
    está en x 47.
 2. **Beneficiario en una sola línea de 62 mm**: un nombre largo se imprime con letra
-   más chica (mínimo 1,3 mm).
+   más chica (mínimo 1,6 mm; por debajo la pantalla avisa).

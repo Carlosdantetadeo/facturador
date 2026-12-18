@@ -29,6 +29,7 @@
       </p>
 
       <p class="aviso" id="aviso"></p>
+      <p class="aviso warn" id="avisoLargo"></p>
       <p class="leyenda"><span class="req">*</span> obligatorio para imprimir</p>
 
       <div class="chk">
@@ -39,12 +40,12 @@
       <div class="cal">
         <span class="cal-lbl">Offset largo</span>
         <button type="button" class="sec mini" onclick="nudge('ox',-0.5)" title="Bajar el contenido en la hoja">&minus;</button>
-        <input type="number" step="0.1" id="ox" value="57">
+        <input type="number" step="0.1" id="ox" value="0.5">
         <button type="button" class="sec mini" onclick="nudge('ox',0.5)" title="Subir el contenido en la hoja">+</button>
 
         <span class="cal-lbl">Offset ancho</span>
         <button type="button" class="sec mini" onclick="nudge('oy',-0.5)" title="Mover el contenido hacia un lado">&minus;</button>
-        <input type="number" step="0.1" id="oy" value="-2.5">
+        <input type="number" step="0.1" id="oy" value="0">
         <button type="button" class="sec mini" onclick="nudge('oy',0.5)" title="Mover el contenido hacia el otro lado">+</button>
 
         <span class="ok" id="calok"></span>

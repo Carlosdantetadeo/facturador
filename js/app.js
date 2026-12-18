@@ -61,16 +61,25 @@ function actualizarLetrasVivo(){
   el.textContent = t || 'Escribe el importe para verlo en letras (es lo que prevalece en la ley).';
 }
 
+/* Tamano de letra de cada clase (mm), igual que en css/estilos.css. */
+var LETRA_BASE = { sm: 2.4, cab: 2.8, bg: 2.9 };
+/* Por debajo de 1,6 mm (~4,5 pt) el texto ya no se lee bien en papel. */
+var LETRA_MIN = 1.6;
+
+/* Achica la letra hasta que el texto entre en su casilla. Devuelve true
+   si ni con la letra minima entra (el texto saldria cortado). */
 function ajustar(el, f){
-  if(!el.textContent) return;
+  if(!el.textContent) return false;
   var base = 2.5;
-  if(f.cls && f.cls.indexOf('sm') >= 0) base = 2.1;
-  if(f.cls && f.cls.indexOf('bg') >= 0) base = 2.9;
+  (f.cls || '').split(' ').forEach(function(c){
+    if(LETRA_BASE[c]) base = LETRA_BASE[c];
+  });
   var t = base;
-  while(el.scrollWidth > el.clientWidth && t > 1.3){
+  while(el.scrollWidth > el.clientWidth && t > LETRA_MIN + 0.001){
     t -= 0.1;
     el.style.fontSize = t.toFixed(1) + 'mm';
   }
+  return el.scrollWidth > el.clientWidth;
 }
 
 function pintar(){
@@ -79,12 +88,13 @@ function pintar(){
   if(isNaN(ox)) ox = CAL_DEF.ox;
   if(isNaN(oy)) oy = CAL_DEF.oy;
 
-  document.documentElement.style.setProperty('--ox', (BASE_OX + ox) + 'mm');
+  document.documentElement.style.setProperty('--ox', ox + 'mm');
   document.documentElement.style.setProperty('--oy', oy + 'mm');
   hoja.classList.toggle('guias', document.getElementById('guias').checked);
 
   var extra = derivados();
   marco.innerHTML = '';
+  var largos = [];
 
   CAMPOS.forEach(function(f){
     var txt = (f.id.charAt(0) === '_') ? (extra[f.id] || '') : textoCampo(f.id);
@@ -96,12 +106,25 @@ function pintar(){
     d.style.height = f.h + 'mm';
     d.textContent  = txt;
     marco.appendChild(d);
-    ajustar(d, f);
+    if(ajustar(d, f)) largos.push(etiquetaCampo(f.id));
   });
+
+  var avL = document.getElementById('avisoLargo');
+  if(avL) avL.textContent = largos.length
+    ? 'No entra completo en el formato (se cortaria al imprimir): ' + largos.join(', ') + '. Abrevia el texto.'
+    : '';
 
   actualizarLetrasVivo();
   marcarFaltantes();
   guardar();
+}
+
+function etiquetaCampo(id){
+  if(id === '_letras') return 'Importe en letras';
+  if(id === '_imp') return 'Importe';
+  if(typeof CAMPOS_ETIQUETAS !== 'undefined' && CAMPOS_ETIQUETAS[id]) return CAMPOS_ETIQUETAS[id];
+  var e = document.querySelector('label[for="' + id + '"]');
+  return e ? e.textContent.replace('*', '').trim() : id;
 }
 
 function guardar(){

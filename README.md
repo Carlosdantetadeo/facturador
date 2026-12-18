@@ -54,7 +54,7 @@ los últimos ~14 mm del borde de salida, y ese extremo es el único que no lleva
 5. Desmarcar las guías. La calibración queda guardada en el navegador.
 
 Al pasar del papel de 10 × 21 al de 11,5 × 21 la calibración guardada se descarta sola
-y arranca en **57 / 0,5**, un valor estimado que todavía hay que confirmar con este paso.
+y arranca en **0,5 / 0** (estimado del 2026-12-18), que todavía hay que confirmar con este paso.
 
 Anotar los dos números finales en un papel pegado a la impresora: si alguien borra los
 datos de navegación de Chrome, se pierden y hay que volver a escribirlos.

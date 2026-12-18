@@ -20,30 +20,18 @@
 /* Identifica el formato para el que se guardo la calibracion en el
    navegador. Si no coincide, app.js descarta el ox/oy guardado (era del
    papel de 100 x 210) y arranca desde CAL_DEF. */
-/* -v2 (2026-12-17): fuerza a descartar el oy 0.5 guardado y tomar el
-   nuevo CAL_DEF.oy. */
-var FORMATO = '115x210-v2';
+/* -v3 (2026-12-18): se quita el parche de A4. Fuerza a descartar la
+   calibracion guardada (57 / -2.5), que ya no tiene sentido. */
+var FORMATO = '115x210-v3';
 
-/* Punto de partida, NO confirmado en papel todavia. Sale de la
-   calibracion confirmada del formato anterior (PRUEBA5: 61 / 5.5 con
-   el marco a 3.9 / 4.95 mm del papel), que da un corrimiento propio de
-   la impresora de +2.9 mm a lo largo y -0.55 mm a lo ancho. Restado
-   aqui porque ahora el origen es el papel, no el marco.
-   Hay que confirmarlo con una prueba en hoja blanca de 11.5 x 21 cm. */
-/* 2026-12-17: oy 0.5 -> -2.5. En letranuevamala.pdf (letra 005) la
-   cabecera y la tabla del banco cayeron ~3 mm hacia el lado
-   "No escribir debajo". ox sin cambio. Pendiente confirmar en hoja limpia. */
-var CAL_DEF = { ox: 57, oy: -2.5 };
-
-/* TEMPORARY A4 WORKAROUND (2026-11-10): the printer is still printing
-   onto a paper size of A4 (210x297mm) because no true custom paper
-   size is set up, and the printer's own length handling pushes content
-   down by tens of mm to compensate. BASE_OX shifts the real offset so
-   the "Offset largo" field can work from a human-friendly number, and
-   css/estilos.css grows the print area so content isn't clipped.
-   REMOVE this (set back to 0) once the printer has a real 115x210mm
-   paper size and prints onto it directly. */
-var BASE_OX = -60;
+/* 2026-12-18: BRN94DDF8B97B57_000008.pdf mostro que la impresora ya
+   tiene el papel real de 115 x 210. La pagina de 320 mm del parche A4
+   se encogia al 65.6 % (210/320) y se centraba a lo ancho: letras
+   diminutas y encimadas sobre el texto del formato. Midiendo esa hoja
+   y deshaciendo la escala, la impresora corre ~+0.6 mm a lo largo y
+   entre -0.9 y +0.8 mm a lo ancho. Punto de partida: 0.5 / 0.
+   Confirmar con una hoja impresa al 100 %. */
+var CAL_DEF = { ox: 0.5, oy: 0 };
 
 var CAMPOS = [
 
@@ -52,11 +40,11 @@ var CAMPOS = [
          OJO: en este formato FECHA DE GIRO va antes que LUGAR DE GIRO.
          Etiquetas y 16.9-21.4, linea DIA/MES/ANO y 25.9,
          borde inferior y 34.2. Llenado centrado en y 26-34. --- */
-  {id:'numero',   x:47.4,  y:26.6, w:25.1,  h:5.2, cls:'ctr'},
-  {id:'ref',      x:72.5,  y:26.6, w:26.7,  h:5.2, cls:'ctr'},
-  {id:'fgiro',    x:99.2,  y:26.6, w:26.7,  h:5.2, cls:'ctr'},
-  {id:'lugar',    x:125.9, y:26.6, w:26.6,  h:5.2, cls:'ctr'},
-  {id:'fvenc',    x:152.5, y:26.6, w:26.7,  h:5.2, cls:'ctr'},
+  {id:'numero',   x:47.4,  y:26.6, w:25.1,  h:5.2, cls:'ctr cab'},
+  {id:'ref',      x:72.5,  y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
+  {id:'fgiro',    x:99.2,  y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
+  {id:'lugar',    x:125.9, y:26.6, w:26.6,  h:5.2, cls:'ctr cab'},
+  {id:'fvenc',    x:152.5, y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
   {id:'_imp',     x:179.2, y:26.6, w:22.7,  h:5.2, cls:'ctr bg'},
 
   /* --- "...a la Orden de": el texto impreso termina en x 138,
@@ -107,7 +95,7 @@ var CAMPOS = [
          "Nombre del Representante Legal"    base y 89.5, termina x 163.4
          "D.O.I."                            base y 92.0
          El nombre sigue en la linea del D.O.I., alineado bajo si mismo.
-         Campos 'sm' (h 3.2): base del texto = y + 2.33. --- */
+         Campos 'sm' (h 3.2, letra 2.4 mm): base del texto = y + 2.43. --- */
   {id:'gdr_nom',  x:165.0, y:67.9, w:36.0,  h:3.2, cls:'sm'},
   {id:'gdr_nom2', x:165.0, y:70.9, w:36.0,  h:3.2, cls:'sm'},
   {id:'gdr_doi',  x:136.0, y:70.9, w:28.0,  h:3.2, cls:'sm'},

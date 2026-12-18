@@ -8,8 +8,8 @@
 
 :root{
   /* Defaults; app.js overwrites these from CAL_DEF / the offset inputs. */
-  --ox: -3mm;   /* along the 210 mm axis */
-  --oy: 0.5mm;  /* along the 115 mm axis */
+  --ox: 0.5mm;  /* along the 210 mm axis */
+  --oy: 0mm;    /* along the 115 mm axis */
 
   --tinta:#000;
   --fuente:"Arial","Helvetica",sans-serif;
@@ -20,10 +20,10 @@
   --marco-ancho: 115mm;
 }
 
-/* 320mm tall instead of 210mm while the A4 workaround (BASE_OX) is
-   active — see the @media print block below. Put back to 115mm 210mm
-   once BASE_OX is removed. */
-@page{ size:115mm 320mm; margin:0; }
+/* Pagina = papel real (115 x 210). Si fuera mas grande, el driver la
+   encoge para que entre (paso el 2026-12-18 con 320 mm: todo salio al
+   65,6 %). Al imprimir: Escala 100 % / "Predeterminada", margenes Ninguno. */
+@page{ size:115mm 210mm; margin:0; }
 html,body{margin:0;padding:0;}
 
 /* ------------------------------------------------------------
@@ -33,7 +33,7 @@ html,body{margin:0;padding:0;}
    ------------------------------------------------------------ */
 .hoja{
   position:relative;
-  width:115mm; height:320mm; /* 320 instead of 210 while BASE_OX workaround is active, see js/campos.js */
+  width:115mm; height:210mm;
   overflow:hidden;
   background:#fff;
 }
@@ -73,8 +73,12 @@ html,body{margin:0;padding:0;}
   align-items:flex-end;
 }
 .c.ctr{justify-content:center;}
-.c.sm{font-size:2.1mm;}
-.c.bg{font-size:2.9mm;}
+.c.sm{font-size:2.4mm;}
+/* Cabecera: casillas de 8 mm de alto, la letra puede ser mas grande
+   para que el numero y las fechas se lean de un vistazo. */
+.c.cab{font-size:2.8mm;}
+/* Importe en numeros: el dato clave de la letra, en negrita. */
+.c.bg{font-size:2.9mm;font-weight:bold;}
 /* Shrinks the line box itself (not just the guide rectangle) so text
    sits higher, clear of the printed line below it. Must be paired
    with a matching smaller h in campos.js, or the box and the text's
@@ -134,19 +138,14 @@ html,body{margin:0;padding:0;}
   .aviso{font-size:12px;min-height:1.2em;margin:4px 0 0;line-height:1.4;}
   .aviso.warn{color:#b71c1c;}
   .aviso.ok{color:#00695c;}
+  .aviso:empty{display:none;}
   .letrasvivo{font-size:11px;color:#004d40;margin:6px 0 0;line-height:1.4;min-height:2.8em;}
 }
 
 /* ============================ IMPRESION ============================ */
 @media print{
-  /* Height bumped from 210mm to 320mm as part of the TEMPORARY A4
-     workaround (see BASE_OX in js/campos.js): with the printer stuck
-     on A4 (297mm long) instead of a real 115x210mm paper size, the
-     content has to be pushed tens of mm down the page to land in the
-     right place, and 210mm isn't tall enough to hold it without
-     clipping. Put this back to 210mm once BASE_OX is removed. */
   html,body{
-    width:115mm; height:320mm;
+    width:115mm; height:210mm;
     margin:0; padding:0;
     background:#fff;
     overflow:hidden;
@@ -157,7 +156,7 @@ html,body{margin:0;padding:0;}
   .app,.vista{
     display:block;
     max-width:none;
-    width:115mm; height:320mm;
+    width:115mm; height:210mm;
     margin:0; padding:0;
     overflow:hidden;
     background:#fff;
@@ -168,6 +167,6 @@ html,body{margin:0;padding:0;}
     outline:none;
     position:absolute;
     top:0; left:0;
-    height:320mm;
+    height:210mm;
   }
 }
