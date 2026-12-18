@@ -103,6 +103,14 @@ Al imprimir: escala **100 %**, márgenes **Ninguno**.
 Legibilidad (mismo día): cabecera a 2,8 mm, importe 2,9 mm en negrita, girador 2,4 mm.
 `ajustar()` no baja de 1,6 mm; si un texto no entra ni así, la pantalla avisa qué campo abreviar.
 
+**2026-12-18, `BRN94DDF8B97B57_000014.pdf`** (primera hoja al 100 %, con 0,5 / 0): todo bien salvo
+el girador. Las bases del texto salen más arriba que lo diseñado, y más cuanto más cerca del
+extremo del importe (−0,1 mm en x 60, −0,9 mm en x 190): la hoja entra ~0,4° torcida. En la caja
+del girador eso dejaba el nombre 1,1 mm y el D.O.I. 0,6 mm por encima de sus etiquetas (bases
+medidas en el formato: 70,5 y 73,5). Se bajaron esos campos y los del representante 0,9–1,3 mm,
+el ancho termina 1 mm antes del borde, y si no se llena "Continuación" un nombre largo se
+reparte solo en dos líneas (nombre arriba, resto en la línea del D.O.I.).
+
 ## Limitaciones conocidas
 
 1. **Zona muerta de impresión**: la Epson L5590 no imprime los últimos ~14 mm del borde

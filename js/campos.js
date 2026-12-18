@@ -96,11 +96,18 @@ var CAMPOS = [
          "D.O.I."                            base y 92.0
          El nombre sigue en la linea del D.O.I., alineado bajo si mismo.
          Campos 'sm' (h 3.2, letra 2.4 mm): base del texto = y + 2.43. --- */
-  {id:'gdr_nom',  x:165.0, y:67.9, w:36.0,  h:3.2, cls:'sm'},
-  {id:'gdr_nom2', x:165.0, y:70.9, w:36.0,  h:3.2, cls:'sm'},
-  {id:'gdr_doi',  x:136.0, y:70.9, w:28.0,  h:3.2, cls:'sm'},
-  {id:'gdr_rep',  x:165.0, y:87.2, w:36.0,  h:3.2, cls:'sm'},
-  {id:'gdr_rdoi', x:136.0, y:89.7, w:28.0,  h:3.2, cls:'sm'}
+  /* 2026-12-18 (BRN94DDF8B97B57_000014): el nombre y el D.O.I. salian
+     1.1 / 0.6 mm mas arriba que sus etiquetas (la hoja entra ~0.4 grados
+     torcida: el desfase crece hacia x 210) y el nombre largo se cortaba
+     contra el borde. Se bajan 0.9-1.3 mm, con lo que en la impresion la
+     base del texto cae sobre la de la etiqueta (70.5 / 73.5 medidas en
+     el formato), y el ancho termina en x 200.5 (1 mm antes del borde).
+     Un nombre largo se reparte solo en dos lineas (partirEnDos, app.js). */
+  {id:'gdr_nom',  x:165.0, y:69.2, w:35.5,  h:3.2, cls:'sm'},
+  {id:'gdr_nom2', x:165.0, y:71.8, w:35.5,  h:3.2, cls:'sm'},
+  {id:'gdr_doi',  x:136.0, y:71.8, w:28.0,  h:3.2, cls:'sm'},
+  {id:'gdr_rep',  x:165.0, y:88.4, w:35.5,  h:3.2, cls:'sm'},
+  {id:'gdr_rdoi', x:136.0, y:90.6, w:28.0,  h:3.2, cls:'sm'}
 ];
 
 /* Campos que se conservan entre letras (datos propios + calibracion) */

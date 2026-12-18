@@ -82,6 +82,44 @@ function ajustar(el, f){
   return el.scrollWidth > el.clientWidth;
 }
 
+/* Ancho en mm de un texto en Arial al tamano dado (mm). */
+var lienzoMedida = null;
+function anchoTexto(t, fontMm){
+  if(!lienzoMedida) lienzoMedida = document.createElement('canvas').getContext('2d');
+  lienzoMedida.font = '100px Arial, Helvetica, sans-serif';
+  return lienzoMedida.measureText(t).width / 100 * fontMm;
+}
+
+/* Si un nombre no entra en una linea con letra legible (>= minMm),
+   lo reparte en dos por palabras, lo mas parejo posible. Devuelve
+   [linea1, linea2]; linea2 vacia si cabe en una sola. */
+function partirEnDos(texto, anchoMm, baseMm, minMm){
+  texto = String(texto || '').trim();
+  if(!texto || anchoTexto(texto, baseMm) <= anchoMm) return [texto, ''];
+  if(anchoTexto(texto, minMm) <= anchoMm * 0.98 && minMm >= baseMm) return [texto, ''];
+  var p = texto.split(/\s+/);
+  if(p.length < 2) return [texto, ''];
+  var mejor = null;
+  for(var i = 1; i < p.length; i++){
+    var a = p.slice(0, i).join(' '), b = p.slice(i).join(' ');
+    var peor = Math.max(anchoTexto(a, baseMm), anchoTexto(b, baseMm));
+    if(!mejor || peor < mejor.peor) mejor = {a: a, b: b, peor: peor};
+  }
+  return [mejor.a, mejor.b];
+}
+
+/* Textos que se imprimen distintos a lo escrito (p. ej. el nombre del
+   girador repartido en dos lineas si no se lleno "Continuacion"). */
+function textosImpresos(){
+  var o = {};
+  if(!val('gdr_nom2')){
+    var f = CAMPOS.filter(function(c){ return c.id === 'gdr_nom'; })[0];
+    var l = partirEnDos(val('gdr_nom'), f.w, LETRA_BASE.sm, LETRA_BASE.sm);
+    o.gdr_nom = l[0]; o.gdr_nom2 = l[1];
+  }
+  return o;
+}
+
 function pintar(){
   var ox = parseFloat(val('ox'));
   var oy = parseFloat(val('oy'));
@@ -95,9 +133,11 @@ function pintar(){
   var extra = derivados();
   marco.innerHTML = '';
   var largos = [];
+  var impresos = textosImpresos();
 
   CAMPOS.forEach(function(f){
-    var txt = (f.id.charAt(0) === '_') ? (extra[f.id] || '') : textoCampo(f.id);
+    var txt = (f.id.charAt(0) === '_') ? (extra[f.id] || '')
+            : (f.id in impresos) ? impresos[f.id] : textoCampo(f.id);
     var d = document.createElement('div');
     d.className = 'c ' + (f.cls || '');
     d.style.left   = f.x + 'mm';
