@@ -1,5 +1,5 @@
 /* ============================================================
-   Letra de Cambio - formato 115 x 210 mm
+   Letra de Cambio - formato 100 x 215 mm
    Impresion sobre formato preimpreso (Epson L5590, bandeja posterior)
 
    CALIBRACION: los dos unicos valores que se tocan son --ox y --oy.
@@ -8,48 +8,47 @@
 
 :root{
   /* Defaults; app.js overwrites these from CAL_DEF / the offset inputs. */
-  --ox: 0.5mm;  /* along the 210 mm axis */
-  --oy: 0mm;    /* along the 115 mm axis */
+  --ox: 0.5mm;  /* along the 215 mm axis */
+  --oy: 0mm;    /* along the 100 mm axis */
 
   --tinta:#000;
   --fuente:"Arial","Helvetica",sans-serif;
 
-  /* El formato 115 x 210 no tiene marco impreso: la referencia de
-     los campos es el propio papel (ver js/campos.js). */
-  --marco-largo: 210mm;
-  --marco-ancho: 115mm;
+  /* La referencia de los campos es el propio papel (ver js/campos.js). */
+  --marco-largo: 215mm;
+  --marco-ancho: 100mm;
 }
 
-/* Pagina = papel real (115 x 210). Si fuera mas grande, el driver la
+/* Pagina = papel real (100 x 215). Si fuera mas grande, el driver la
    encoge para que entre (paso el 2026-12-18 con 320 mm: todo salio al
    65,6 %). Al imprimir: Escala 100 % / "Predeterminada", margenes Ninguno. */
-@page{ size:115mm 210mm; margin:0; }
+@page{ size:100mm 215mm; margin:0; }
 html,body{margin:0;padding:0;}
 
 /* ------------------------------------------------------------
-   La hoja fisica: 115 mm de ancho x 210 mm de alto.
-   El recibo entra a la impresora por el lado corto (115 mm),
+   La hoja fisica: 100 mm de ancho x 215 mm de alto.
+   El recibo entra a la impresora por el lado corto (100 mm),
    con el extremo de "Clausulas Especiales" al final.
    ------------------------------------------------------------ */
 .hoja{
   position:relative;
-  width:115mm; height:210mm;
+  width:100mm; height:215mm;
   overflow:hidden;
   background:#fff;
 }
 
 /* ------------------------------------------------------------
    El lienzo se dibuja en orientacion natural de lectura
-   (210 mm de ancho x 115 mm de alto) y luego se gira -90 grados
+   (215 mm de ancho x 100 mm de alto) y luego se gira -90 grados
    para caer sobre la hoja. Asi las coordenadas de los campos
    se escriben como se leen en el formato.
    ------------------------------------------------------------ */
 .lienzo{
   position:absolute;
-  width:210mm; height:115mm;
+  width:215mm; height:100mm;
   top:0; left:0;
   transform-origin:0 0;
-  transform:translate(0,210mm) rotate(-90deg);
+  transform:translate(0,215mm) rotate(-90deg);
 }
 
 /* El marco preimpreso dentro de la hoja */
@@ -145,7 +144,7 @@ html,body{margin:0;padding:0;}
 /* ============================ IMPRESION ============================ */
 @media print{
   html,body{
-    width:115mm; height:210mm;
+    width:100mm; height:215mm;
     margin:0; padding:0;
     background:#fff;
     overflow:hidden;
@@ -156,7 +155,7 @@ html,body{margin:0;padding:0;}
   .app,.vista{
     display:block;
     max-width:none;
-    width:115mm; height:210mm;
+    width:100mm; height:215mm;
     margin:0; padding:0;
     overflow:hidden;
     background:#fff;
@@ -167,6 +166,6 @@ html,body{margin:0;padding:0;}
     outline:none;
     position:absolute;
     top:0; left:0;
-    height:210mm;
+    height:215mm;
   }
 }

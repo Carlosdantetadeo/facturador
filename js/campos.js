@@ -1,113 +1,108 @@
 /* ============================================================
-   MAPA DE CAMPOS - formato NUEVO 115 x 210 mm (desde 2026-12-14)
-   Coordenadas en milimetros, medidas sobre el escaneo "NUEVA LETRA.jpeg"
-   (A4 a ~137 dpi, 5.386 px/mm). Ver docs/medidas.md.
+   MAPA DE CAMPOS - formato 100 x 215 mm (desde 2026-12-30)
+   Coordenadas en milimetros, medidas sobre el escaneo "nuevaletra.pdf"
+   (A4 a 300 dpi; la hoja mide 1178 x 2557 px = 100 x 215 mm, el eje
+   largo del escaner estira ~0,6 %, ya corregido). Ver docs/medidas.md.
 
-   El origen (0,0) es la ESQUINA DEL PAPEL (este formato no tiene un
-   marco impreso que lo rodee todo, como el de 100 x 210):
+   El origen (0,0) es la ESQUINA DEL PAPEL:
    Eje x : a lo largo  (0 = extremo "Clausulas Especiales",
-                        210 = extremo "Moneda e Importe")
+                        215 = extremo "Moneda e Importe")
    Eje y : a lo ancho  (0 = borde del lado de la cabecera NUMERO,
-                        115 = borde del lado "No escribir debajo")
+                        100 = borde del lado "No escribir debajo")
 
    El desfase impresora->papel se corrige con CAL_DEF (ox, oy),
    copiados a --ox y --oy. Son los unicos numeros de calibracion.
 
    Los ids que empiezan con "_" son campos calculados, no se
-   escriben a mano: los produce derivados() en app.js.
+   escriben a mano: los produce derivados() en app.js. orden2 tampoco
+   tiene casilla propia: es lo que no entra en orden1 (textosImpresos).
    ============================================================ */
 
 /* Identifica el formato para el que se guardo la calibracion en el
-   navegador. Si no coincide, app.js descarta el ox/oy guardado (era del
-   papel de 100 x 210) y arranca desde CAL_DEF. */
-/* -v3 (2026-12-18): se quita el parche de A4. Fuerza a descartar la
-   calibracion guardada (57 / -2.5), que ya no tiene sentido. */
-var FORMATO = '115x210-v3';
+   navegador. Si no coincide, app.js descarta el ox/oy guardado y
+   arranca desde CAL_DEF. */
+var FORMATO = '100x215-v1';
 
-/* 2026-12-18: BRN94DDF8B97B57_000008.pdf mostro que la impresora ya
-   tiene el papel real de 115 x 210. La pagina de 320 mm del parche A4
-   se encogia al 65.6 % (210/320) y se centraba a lo ancho: letras
-   diminutas y encimadas sobre el texto del formato. Midiendo esa hoja
-   y deshaciendo la escala, la impresora corre ~+0.6 mm a lo largo y
-   entre -0.9 y +0.8 mm a lo ancho. Punto de partida: 0.5 / 0.
-   Confirmar con una hoja impresa al 100 %. */
+/* Desfase de la impresora (Epson L5590, bandeja posterior) medido en
+   el formato de 115 x 210 y aprobado el 2026-12-18 (hoja 000014): es
+   propio de la impresora, no del papel, asi que se arranca con el
+   mismo. Confirmar con una hoja impresa al 100 %. */
 var CAL_DEF = { ox: 0.5, oy: 0 };
 
 var CAMPOS = [
 
   /* --- Cabecera: 6 columnas. Separadores medidos en
-         47.4 | 72.5 | 99.2 | 125.9 | 152.5 | 179.2 | 201.9
-         OJO: en este formato FECHA DE GIRO va antes que LUGAR DE GIRO.
-         Etiquetas y 16.9-21.4, linea DIA/MES/ANO y 25.9,
-         borde inferior y 34.2. Llenado centrado en y 26-34. --- */
-  {id:'numero',   x:47.4,  y:26.6, w:25.1,  h:5.2, cls:'ctr cab'},
-  {id:'ref',      x:72.5,  y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
-  {id:'fgiro',    x:99.2,  y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
-  {id:'lugar',    x:125.9, y:26.6, w:26.6,  h:5.2, cls:'ctr cab'},
-  {id:'fvenc',    x:152.5, y:26.6, w:26.7,  h:5.2, cls:'ctr cab'},
-  {id:'_imp',     x:179.2, y:26.6, w:22.7,  h:5.2, cls:'ctr bg'},
+         48.3 | 75.3 | 102.0 | 128.7 | 155.6 | 182.2 | 208.3
+         OJO: en este formato LUGAR DE GIRO va antes que FECHA DE GIRO.
+         Borde superior y 7.0, etiquetas hasta y 10.1, linea
+         DIA/MES/ANO y 13.2, borde inferior y 20.8. --- */
+  {id:'numero',   x:48.3,  y:14.4, w:27.0,  h:5.2, cls:'ctr cab'},
+  {id:'ref',      x:75.3,  y:14.4, w:26.7,  h:5.2, cls:'ctr cab'},
+  {id:'lugar',    x:102.0, y:14.4, w:26.7,  h:5.2, cls:'ctr cab'},
+  {id:'fgiro',    x:128.7, y:14.4, w:26.9,  h:5.2, cls:'ctr cab'},
+  {id:'fvenc',    x:155.6, y:14.4, w:26.6,  h:5.2, cls:'ctr cab'},
+  {id:'_imp',     x:182.2, y:14.4, w:26.1,  h:5.2, cls:'ctr bg'},
 
-  /* --- "...a la Orden de": el texto impreso termina en x 138,
-         la linea punteada va de x 139.3 a 201.4 en y 38.5.
-         Solo hay UNA linea (la caja del importe esta justo debajo),
-         por eso ya no existe orden2.
+  /* --- "...a la Orden de": el texto impreso termina en x 138.2 y la
+         punteada sigue hasta x 208 en y 24.15. La punteada de abajo
+         (y 29.7) va de x 48.5 hasta "La cantidad de" (x 193) y es la
+         continuacion: si el nombre no entra en orden1, el resto pasa
+         a orden2 (textosImpresos en app.js).
          Regla de los campos 'compacto': y = punteada - 2.4, deja la
          base del texto ~0.3 mm sobre los puntos. --- */
-  {id:'orden1',   x:139.3, y:36.1, w:62.0,  h:2.4, cls:'compacto'},
+  {id:'orden1',   x:139.5, y:21.75, w:68.0, h:2.4, cls:'compacto'},
+  {id:'orden2',   x:49.5,  y:27.3,  w:142.5, h:2.4, cls:'compacto'},
 
-  /* --- Caja "La cantidad de": y 40.4 a 45.7, la etiqueta termina en
-         x 65.7. Una sola linea de 134 mm (antes eran dos de 157);
-         ajustar() achica la fuente si un importe largo no entra. --- */
-  {id:'_letras',  x:66.0,  y:41.0, w:135.0, h:3.4, cls:'ctr'},
+  /* --- Caja de "La cantidad de": x 48.4 a 208.6, y 30.6 a 40.0.
+         Una linea centrada; ajustar() achica si no entra. --- */
+  {id:'_letras',  x:50.0,  y:33.6, w:157.0, h:3.4, cls:'ctr'},
 
-  /* --- Caja "Aceptante" (el girado), x 47.4 a ~122, y 50.3 a 71.6.
-         Punteadas en y 57.3 (nombre) / 60.6 (continuacion) /
-         64.0 Domicilio / 67.3 ... Localidad / 70.8 D.O.I. - Telefono --- */
-  {id:'gdo_nom',  x:50.0,  y:54.9, w:71.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_nom2', x:50.0,  y:58.2, w:71.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_dom',  x:62.0,  y:61.6, w:59.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_loc',  x:95.0,  y:64.9, w:26.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_doi',  x:56.5,  y:68.4, w:26.0,  h:2.4, cls:'compacto'},
-  {id:'gdo_tel',  x:93.5,  y:68.4, w:27.5,  h:2.4, cls:'compacto'},
+  /* --- Caja del girado, x 48.4 a 125.4, y 45.0 a 92.9.
+         Punteadas (terminan en x 122.5):
+           49.2 "Girado..." (etiqueta hasta x 57.3)
+           54.1 continuacion del nombre
+           58.9 "Domicilio..." (hasta x 60.2)
+           63.75 "D.O.I. ..." (hasta x 55.6) / "TEL.:" (x 96.2 a 101.4)
+         Este formato no tiene "Localidad": se imprime a continuacion
+         del domicilio (textosImpresos). --- */
+  {id:'gdo_nom',  x:59.0,  y:46.8,  w:63.5,  h:2.4, cls:'compacto'},
+  {id:'gdo_nom2', x:51.0,  y:51.7,  w:71.5,  h:2.4, cls:'compacto'},
+  {id:'gdo_dom',  x:61.5,  y:56.5,  w:61.0,  h:2.4, cls:'compacto'},
+  {id:'gdo_doi',  x:57.0,  y:61.35, w:38.5,  h:2.4, cls:'compacto'},
+  {id:'gdo_tel',  x:102.5, y:61.35, w:20.0,  h:2.4, cls:'compacto'},
 
-  /* --- Caja "Aval Permanente", y 73.5 a 95.5.
-         Punteadas en y 80.9 (nombre) / 84.3 Domicilio /
-         87.7 (continuacion, sin campo) / 91.1 Localidad - Telefono /
-         94.5 D.O.I. - Firma (a mano). Ya no hay "Nombre del
-         representante" del aval en este formato. --- */
-  {id:'av_nom',   x:50.0,  y:78.5, w:71.0,  h:2.4, cls:'compacto'},
-  {id:'av_dom',   x:61.5,  y:81.9, w:59.5,  h:2.4, cls:'compacto'},
-  {id:'av_loc',   x:61.5,  y:88.7, w:20.5,  h:2.4, cls:'compacto'},
-  {id:'av_tel',   x:92.8,  y:88.7, w:28.0,  h:2.4, cls:'compacto'},
-  {id:'av_doi',   x:57.0,  y:92.1, w:24.5,  h:2.4, cls:'compacto'},
+  /* --- Aval permanente, en la misma caja:
+           "Aval Permanente:" base y 70.4, etiqueta hasta x 69.1 (sin puntos)
+           75.7 "Domicilio..." / 80.6 "D.O.I. ... TEL.:" /
+           85.4 "Firma" (a mano) / 90.3 "Nombre del Representante"
+           (hasta x 78.7; sin campo en el formulario). --- */
+  {id:'av_nom',   x:70.5,  y:68.0,  w:52.0,  h:2.4, cls:'compacto'},
+  {id:'av_dom',   x:61.5,  y:73.3,  w:61.0,  h:2.4, cls:'compacto'},
+  {id:'av_doi',   x:57.0,  y:78.15, w:38.5,  h:2.4, cls:'compacto'},
+  {id:'av_tel',   x:102.5, y:78.15, w:20.0,  h:2.4, cls:'compacto'},
 
-  /* --- Tabla del banco: celdas y 59.7 a 63.9
-         columnas 125.4 | 139.0 | 154.5 | 185.0 | 201.9 --- */
-  {id:'bco',      x:125.4, y:60.0, w:13.6,  h:3.6, cls:'ctr'},
-  {id:'ofi',      x:139.0, y:60.0, w:15.5,  h:3.6, cls:'ctr'},
-  {id:'cta',      x:154.5, y:60.0, w:30.5,  h:3.6, cls:'ctr'},
-  {id:'dc',       x:185.0, y:60.0, w:16.9,  h:3.6, cls:'ctr'},
+  /* --- Tabla del banco: x 125.4 a 208.6. Titulo y 45.0-48.6,
+         etiquetas 48.6-53.65, celdas y 53.65 a 63.5.
+         Columnas 125.4 | 147.0 | 167.2 | 199.2 | 208.6 --- */
+  {id:'bco',      x:125.4, y:56.8, w:21.6,  h:3.6, cls:'ctr'},
+  {id:'ofi',      x:147.0, y:56.8, w:20.2,  h:3.6, cls:'ctr'},
+  {id:'cta',      x:167.2, y:56.8, w:32.0,  h:3.6, cls:'ctr'},
+  {id:'dc',       x:199.2, y:56.8, w:9.4,   h:3.6, cls:'ctr'},
 
-  /* --- Caja del girador, x 125.4 a 201.5, y 65.5 a 96.
-         "Nombre o Razon Social del Girador" base y 70.2, termina x 163.8
-         "D.O.I."                            base y 73.2, termina x 134.6
-         Lineas de firma en y 81.4 (a mano).
-         "Nombre del Representante Legal"    base y 89.5, termina x 163.4
-         "D.O.I."                            base y 92.0
-         El nombre sigue en la linea del D.O.I., alineado bajo si mismo.
+  /* --- Caja del girador, x 125.4 a 207.7, y 63.5 a 92.9.
+         "Nombre / Denominado o"            base y 66.8, termina x 153.8
+         "Razon Social del Girador"         base y 70.8, termina x 154.5
+         "D.O.I."                           base y 74.7, termina x 133.4
+         Lineas de firma en y 80.1 (a mano).
+         "Nombre / del"                     base y 86.3
+         "Representante(s)"                 base y 90.4, termina x 146.2
+         El nombre ocupa las dos primeras lineas; el representante y su
+         D.O.I. van juntos en la ultima (no hay D.O.I. aparte).
          Campos 'sm' (h 3.2, letra 2.4 mm): base del texto = y + 2.43. --- */
-  /* 2026-12-18 (BRN94DDF8B97B57_000014): el nombre y el D.O.I. salian
-     1.1 / 0.6 mm mas arriba que sus etiquetas (la hoja entra ~0.4 grados
-     torcida: el desfase crece hacia x 210) y el nombre largo se cortaba
-     contra el borde. Se bajan 0.9-1.3 mm, con lo que en la impresion la
-     base del texto cae sobre la de la etiqueta (70.5 / 73.5 medidas en
-     el formato), y el ancho termina en x 200.5 (1 mm antes del borde).
-     Un nombre largo se reparte solo en dos lineas (partirEnDos, app.js). */
-  {id:'gdr_nom',  x:165.0, y:69.2, w:35.5,  h:3.2, cls:'sm'},
-  {id:'gdr_nom2', x:165.0, y:71.8, w:35.5,  h:3.2, cls:'sm'},
-  {id:'gdr_doi',  x:136.0, y:71.8, w:28.0,  h:3.2, cls:'sm'},
-  {id:'gdr_rep',  x:165.0, y:88.4, w:35.5,  h:3.2, cls:'sm'},
-  {id:'gdr_rdoi', x:136.0, y:90.6, w:28.0,  h:3.2, cls:'sm'}
+  {id:'gdr_nom',  x:155.5, y:64.4, w:51.5,  h:3.2, cls:'sm'},
+  {id:'gdr_nom2', x:156.0, y:68.4, w:51.0,  h:3.2, cls:'sm'},
+  {id:'gdr_doi',  x:135.0, y:72.3, w:72.0,  h:3.2, cls:'sm'},
+  {id:'gdr_rep',  x:147.5, y:88.0, w:59.5,  h:3.2, cls:'sm'}
 ];
 
 /* Campos que se conservan entre letras (datos propios + calibracion) */

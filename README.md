@@ -1,4 +1,4 @@
-# Llenado de letras de cambio — formato 115 × 210 mm
+# Llenado de letras de cambio — formato 100 × 215 mm
 
 Plantilla para imprimir sobre letras de cambio preimpresas (formato autorizado,
 11,5 × 21 cm; hasta el 2026-12-14 era de 10 × 21 cm) con una Epson L5590 por la bandeja posterior.
@@ -22,14 +22,14 @@ El importe en letras se genera solo a partir del monto y la moneda.
 ## Configuración de impresión (una sola vez)
 
 En el driver: Panel de control → Dispositivos e impresoras → L5590 → Preferencias →
-Definido por el usuario → crear **"Letra 115x210"** con 115 × 210 mm.
+Definido por el usuario → crear **"Letra 100x215"** con 100 × 215 mm.
 
 En el diálogo de Chrome:
 
 | Opción | Valor |
 |---|---|
 | Destino | EPSON L5590 |
-| Tamaño de papel | Letra 115x210 |
+| Tamaño de papel | Letra 100x215 |
 | Escala | **100 %** — nunca "Ajustar al área de impresión" |
 | Márgenes | Ninguno |
 | Origen del papel | Alimentación posterior |
@@ -100,7 +100,7 @@ letra-de-cambio/
 ## Para mover un campo
 
 Editar su línea en `js/campos.js`. `x` e `y` son milímetros desde la esquina superior
-izquierda del **papel** (el formato 115 × 210 no tiene marco impreso alrededor); `w` y `h` el tamaño de la casilla. Las medidas de
+izquierda del **papel** (el formato 100 × 215 no tiene marco impreso alrededor); `w` y `h` el tamaño de la casilla. Las medidas de
 referencia están en `docs/medidas.md`.
 
 ## Limitaciones

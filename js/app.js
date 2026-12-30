@@ -45,7 +45,7 @@ function derivados(){
   var n = parseImporte(imp);
   var letras = isNaN(n) ? '' : importeEnLetras(n, mon);
 
-  /* El formato 115 x 210 tiene una sola linea de 135 mm para el importe
+  /* El formato 100 x 215 tiene una sola linea de 157 mm para el importe
      en letras; ajustar() achica la fuente si no entra. */
   return {
     _imp:    isNaN(n) ? '' : simboloMoneda(mon) + formatoImporte(n),
@@ -108,15 +108,44 @@ function partirEnDos(texto, anchoMm, baseMm, minMm){
   return [mejor.a, mejor.b];
 }
 
+/* Llena la primera linea con todas las palabras que entren (a la letra
+   dada) y deja el resto para la segunda. Si ni la primera palabra entra,
+   todo queda en la primera linea y ajustar() achica la letra. */
+function partirAlAncho(texto, anchoMm, fontMm){
+  texto = String(texto || '').trim();
+  if(!texto || anchoTexto(texto, fontMm) <= anchoMm * 0.98) return [texto, ''];
+  var p = texto.split(/\s+/), i = 0;
+  while(i < p.length && anchoTexto(p.slice(0, i + 1).join(' '), fontMm) <= anchoMm * 0.98) i++;
+  if(i === 0) return [texto, ''];
+  return [p.slice(0, i).join(' '), p.slice(i).join(' ')];
+}
+
+function campo(id){
+  return CAMPOS.filter(function(c){ return c.id === id; })[0];
+}
+
+/* "MZ A LT 4" + "LIMA" -> "MZ A LT 4 - LIMA" (el formato 100 x 215 no
+   tiene linea de Localidad). */
+function juntar(a, b, sep){
+  return [a, b].filter(function(t){ return t; }).join(sep || ' - ');
+}
+
 /* Textos que se imprimen distintos a lo escrito (p. ej. el nombre del
    girador repartido en dos lineas si no se lleno "Continuacion"). */
 function textosImpresos(){
   var o = {};
   if(!val('gdr_nom2')){
-    var f = CAMPOS.filter(function(c){ return c.id === 'gdr_nom'; })[0];
-    var l = partirEnDos(val('gdr_nom'), f.w, LETRA_BASE.sm, LETRA_BASE.sm);
+    var l = partirEnDos(val('gdr_nom'), campo('gdr_nom').w, LETRA_BASE.sm, LETRA_BASE.sm);
     o.gdr_nom = l[0]; o.gdr_nom2 = l[1];
   }
+  /* Beneficiario: lo que no entra despues de "a la Orden de" sigue en
+     la punteada de abajo. */
+  var b = partirAlAncho(val('orden1'), campo('orden1').w, 2.5);
+  o.orden1 = b[0]; o.orden2 = b[1];
+  o.gdo_dom = juntar(val('gdo_dom'), val('gdo_loc'));
+  o.av_dom  = juntar(val('av_dom'), val('av_loc'));
+  /* Un solo renglon para el representante: nombre y D.O.I. */
+  o.gdr_rep = juntar(val('gdr_rep'), val('gdr_rdoi') ? 'D.O.I. ' + val('gdr_rdoi') : '', '   ');
   return o;
 }
 
@@ -162,6 +191,10 @@ function pintar(){
 function etiquetaCampo(id){
   if(id === '_letras') return 'Importe en letras';
   if(id === '_imp') return 'Importe';
+  if(id === 'orden2') return 'Beneficiario (segunda linea)';
+  if(id === 'gdo_dom') return 'Girado - Domicilio y localidad';
+  if(id === 'av_dom') return 'Aval - Domicilio y localidad';
+  if(id === 'gdr_rep') return 'Representante legal y su D.O.I.';
   if(typeof CAMPOS_ETIQUETAS !== 'undefined' && CAMPOS_ETIQUETAS[id]) return CAMPOS_ETIQUETAS[id];
   var e = document.querySelector('label[for="' + id + '"]');
   return e ? e.textContent.replace('*', '').trim() : id;
@@ -454,7 +487,7 @@ function imprimirLetra(){
       return;
     }
   }else{
-    mostrarAviso('Abre el diálogo de Chrome: papel Letra 115x210, escala 100 %, márgenes Ninguno, encabezados desactivados.', 'ok');
+    mostrarAviso('Abre el diálogo de Chrome: papel Letra 100x215, escala 100 %, márgenes Ninguno, encabezados desactivados.', 'ok');
   }
   window.print();
 }

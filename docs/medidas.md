@@ -118,3 +118,21 @@ reparte solo en dos líneas (nombre arriba, resto en la línea del D.O.I.).
    está en x 47.
 2. **Beneficiario en una sola línea de 62 mm**: un nombre largo se imprime con letra
    más chica (mínimo 1,6 mm; por debajo la pantalla avisa).
+
+## Formato 100 × 215 mm (2026-12-30)
+
+En `nuevaletra.pdf` se vio que la letra cambió de diseño y de tamaño: **100 × 215 mm**, con
+LUGAR DE GIRO antes que FECHA DE GIRO, el beneficiario en dos punteadas ("a la Orden de" y la
+de "La cantidad de"), sin líneas de Localidad y con el representante del girador en un solo
+renglón. Esa hoja se imprimió con la plantilla de 115 × 210 y con encabezados de Chrome
+activados (salió el título "Letra de Cambio — 115 x 210 mm"), así que no sirve para medir el
+desfase de la impresora.
+
+Medidas tomadas del escaneo a 300 dpi (la hoja mide 1178 × 2557 px; el eje largo del escáner
+estira ~0,6 % y se corrigió a 215 mm). El mapa completo está en `js/campos.js`.
+`@page` y `.hoja` pasan a 100 × 215, `FORMATO = '100x215-v1'`, `CAL_DEF = {ox: 0.5, oy: 0}`
+(el desfase aprobado de la impresora en la hoja 000014).
+
+- Localidad del girado y del aval se imprime después del domicilio ("MZ A LT 4 - LIMA").
+- Beneficiario: lo que no entra en los 68 mm después de "a la Orden de" pasa a la punteada de abajo.
+- Representante del girador: nombre y D.O.I. juntos en el renglón "Representante(s)".
